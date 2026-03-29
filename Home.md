@@ -8,20 +8,20 @@
 │  ┌──────────────────── Kernel Space ──────────────────────┐         │
 │  │                                                        │         │
 │  │  ┌──────────────────┐    ┌───────────────────┐         │         │
-│  │  │  V4L2 char driver │    │  GPIO input driver │         │         │
-│  │  │  (custom module)  │    │  (button IRQ)      │         │         │
+│  │  │ V4L2 char driver │    │ GPIO input driver │         │         │
+│  │  │  (custom module) │    │  (button IRQ)     │         │         │
 │  │  └────────┬─────────┘    └────────┬──────────┘         │         │
 │  └───────────┼───────────────────────┼────────────────────┘         │
-│              │                       │                               │
+│              │                       │                              │
 │  ┌───────────┼───────────────────────┼──── User Space ────────┐     │
 │  │           ▼                       ▼                        │     │
 │  │  ┌──────────────────────────────────────┐                  │     │
-│  │  │          OCR Daemon                   │                  │     │
-│  │  │  (OpenCV preprocess + Tesseract OCR)  │                  │     │
+│  │  │          OCR Daemon                  │                  │     │
+│  │  │  (OpenCV preprocess + Tesseract OCR) │                  │     │
 │  │  └──────────────────┬───────────────────┘                  │     │
 │  │                     ▼                                      │     │
 │  │  ┌──────────────────────────────────────┐                  │     │
-│  │  │        TTS Engine (espeak-ng)         │──► ALSA audio   │     │
+│  │  │        TTS Engine (espeak-ng)        │──► ALSA audio    │     │
 │  │  └──────────────────────────────────────┘                  │     │
 │  └────────────────────────────────────────────────────────────┘     │
 │                                                                     │
@@ -29,9 +29,9 @@
          ▲                    ▲                         │
          │                    │                         ▼
   ┌──────────────┐   ┌───────────────┐         ┌──────────────┐
-  │  USB Webcam   │   │  GPIO Button  │         │ Audio Output  │
-  │  (UVC compat) │   │  (capture     │         │ (3.5mm jack / │
-  │               │   │   trigger)    │         │  USB speaker) │
+  │  USB Webcam  │   │  GPIO Button  │         │ Audio Output │
+  │  (UVC compat)│   │  (capture     │         │ (3.5mm jack /│
+  │              │   │   trigger)    │         │  USB speaker)│
   └──────────────┘   └───────────────┘         └──────────────┘
 </code></pre>
 <p><strong>Data flow:</strong> Button press → GPIO IRQ → OCR daemon triggered → V4L2 driver captures frame → OpenCV preprocesses image → Tesseract extracts text → espeak-ng speaks text → ALSA audio output.</p>
@@ -75,20 +75,20 @@ The system is built as a self-contained Yocto Linux image demonstrating the full
 │  ┌──────────────────── Kernel Space ──────────────────────┐         │
 │  │                                                        │         │
 │  │  ┌──────────────────┐    ┌───────────────────┐         │         │
-│  │  │  V4L2 char driver │    │  GPIO input driver │         │         │
-│  │  │  (custom module)  │    │  (button IRQ)      │         │         │
+│  │  │ V4L2 char driver │    │ GPIO input driver │         │         │
+│  │  │ (custom module)  │    │  (button IRQ)     │         │         │
 │  │  └────────┬─────────┘    └────────┬──────────┘         │         │
 │  └───────────┼───────────────────────┼────────────────────┘         │
-│              │                       │                               │
+│              │                       │                              │
 │  ┌───────────┼───────────────────────┼──── User Space ────────┐     │
 │  │           ▼                       ▼                        │     │
 │  │  ┌──────────────────────────────────────┐                  │     │
-│  │  │          OCR Daemon                   │                  │     │
-│  │  │  (OpenCV preprocess + Tesseract OCR)  │                  │     │
+│  │  │          OCR Daemon                  │                  │     │
+│  │  │  (OpenCV preprocess + Tesseract OCR) │                  │     │
 │  │  └──────────────────┬───────────────────┘                  │     │
 │  │                     ▼                                      │     │
 │  │  ┌──────────────────────────────────────┐                  │     │
-│  │  │        TTS Engine (espeak-ng)         │──► ALSA audio   │     │
+│  │  │        TTS Engine (espeak-ng)        │──► ALSA audio    │     │
 │  │  └──────────────────────────────────────┘                  │     │
 │  └────────────────────────────────────────────────────────────┘     │
 │                                                                     │
@@ -96,9 +96,9 @@ The system is built as a self-contained Yocto Linux image demonstrating the full
          ▲                    ▲                         │
          │                    │                         ▼
   ┌──────────────┐   ┌───────────────┐         ┌──────────────┐
-  │  USB Webcam   │   │  GPIO Button  │         │ Audio Output  │
-  │  (UVC compat) │   │  (capture     │         │ (3.5mm jack / │
-  │               │   │   trigger)    │         │  USB speaker) │
+  │  USB Webcam  │   │  GPIO Button  │         │ Audio Output │
+  │  (UVC compat)│   │  (capture     │         │ (3.5mm jack /│
+  │              │   │   trigger)    │         │  USB speaker)│
   └──────────────┘   └───────────────┘         └──────────────┘
 ```
 
