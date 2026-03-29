@@ -60,7 +60,7 @@ Leptonica | Image processing library required by Tesseract | BSD-2-Clause | gith
 
 
 <h1>Schedule Page</h1>
-<p>See the <strong>[PageSpeak Schedule Page](TODO: insert link to Schedule wiki page)</strong> for the full sprint breakdown, issue tracking, and GitHub Projects board.</p></body></html>
+<p>See the <strong>[PageSpeak Schedule Page](PageSpeak - Schedule)</strong> for the full sprint breakdown, issue tracking, and GitHub Projects board.</p></body></html>
 
 # Previously Discussed Content
 
