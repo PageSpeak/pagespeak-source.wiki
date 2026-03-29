@@ -50,7 +50,7 @@ Yocto is selected over Buildroot because the layer system cleanly supports addin
 
 # Hardware Platform
 
-**Raspberry Pi 4 Model B** — a supported Yocto platform via the [`[meta-raspberrypi](https://github.com/agherzan/meta-raspberrypi)`](https://github.com/agherzan/meta-raspberrypi) BSP layer.
+**Raspberry Pi 4 Model B** — a supported Yocto platform via the [meta-raspberrypi](https://github.com/agherzan/meta-raspberrypi) BSP layer.
 
 Additional hardware components:
 
