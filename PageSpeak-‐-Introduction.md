@@ -58,9 +58,83 @@ espeak-ng | Text-to-speech synthesis engine | GPL-3.0 | github.com/espeak-ng/esp
 v4l-utils | V4L2 userspace utilities for camera configuration and debugging | LGPL-2.1 | git.linuxtv.org/v4l-utils.git
 Leptonica | Image processing library required by Tesseract | BSD-2-Clause | github.com/DanBloomberg/leptonica
 
+</body></html># Overview
 
-<h1>Schedule Page</h1>
-<p>See the [PageSpeak Schedule Page](https://github.com/PageSpeak/pagespeak-source/wiki/PageSpeak-%E2%80%90-Schedule) for the full sprint breakdown, issue tracking, and GitHub Projects board.</p></body></html>
+PageSpeak is a portable, embedded OCR-to-speech device designed to assist visually impaired users. A USB camera connected to a Raspberry Pi 4 captures images of printed text on demand via a physical GPIO button press, processes them through an OCR pipeline, and reads the detected text aloud through audio output.
+
+The system is built as a self-contained Yocto Linux image demonstrating the full embedded Linux stack: a custom kernel module for camera frame capture, userspace image processing and OCR, and text-to-speech audio output — all integrated into a single bootable image.
+
+### System Block Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    Raspberry Pi 4 — Yocto Image                     │
+│                                                                     │
+│  ┌──────────────────── Kernel Space ──────────────────────┐         │
+│  │                                                        │         │
+│  │  ┌──────────────────┐    ┌───────────────────┐         │         │
+│  │  │ V4L2 char driver │    │ GPIO input driver │         │         │
+│  │  │  (custom module) │    │  (button IRQ)     │         │         │
+│  │  └────────┬─────────┘    └────────┬──────────┘         │         │
+│  └───────────┼───────────────────────┼────────────────────┘         │
+│              │                       │                              │
+│  ┌───────────┼───────────────────────┼──── User Space ────────┐     │
+│  │           ▼                       ▼                        │     │
+│  │  ┌──────────────────────────────────────┐                  │     │
+│  │  │          OCR Daemon                  │                  │     │
+│  │  │  (OpenCV preprocess + Tesseract OCR) │                  │     │
+│  │  └──────────────────┬───────────────────┘                  │     │
+│  │                     ▼                                      │     │
+│  │  ┌──────────────────────────────────────┐                  │     │
+│  │  │        TTS Engine (espeak-ng)        │──► ALSA audio    │     │
+│  │  └──────────────────────────────────────┘                  │     │
+│  └────────────────────────────────────────────────────────────┘     │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+         ▲                    ▲                         │
+         │                    │                         ▼
+  ┌──────────────┐   ┌───────────────┐         ┌──────────────┐
+  │  USB Webcam  │   │  GPIO Button  │         │ Audio Output │
+  │  (UVC compat)│   │  (capture     │         │ (3.5mm jack /│
+  │              │   │   trigger)    │         │  USB speaker)│
+  └──────────────┘   └───────────────┘         └──────────────┘
+```
+
+**Data flow:** Button press → GPIO IRQ → OCR daemon triggered → V4L2 driver captures frame → OpenCV preprocesses image → Tesseract extracts text → espeak-ng speaks text → ALSA audio output.
+
+# Target Build System
+
+**Yocto** (Kirkstone or later LTS release).
+
+Yocto is selected over Buildroot because the layer system cleanly supports adding OpenCV and Tesseract as custom recipes with complex dependency chains, and it is consistent with the course assignment build infrastructure.
+
+# Hardware Platform
+
+**Raspberry Pi 4 Model B** — a supported Yocto platform via the [`[meta-raspberrypi](https://github.com/agherzan/meta-raspberrypi)`](https://github.com/agherzan/meta-raspberrypi) BSP layer.
+
+Additional hardware components:
+
+- **USB Webcam** — Any UVC-compatible USB camera (e.g., Logitech C270). UVC compliance ensures the V4L2 kernel subsystem can interface without proprietary drivers.
+- **Momentary push button** — Connected to a GPIO pin for triggering the capture/read action.
+- **3.5mm audio output or USB speaker** — For TTS playback via ALSA.
+
+All hardware will be sourced by the team. No department hardware is requested.
+
+# Open Source Projects Used
+
+The following open source projects will be integrated into the Yocto image. These are **not** part of the base Yocto/Buildroot packages used in course assignments.
+
+| Project | Purpose | License | Link |
+|---------|---------|---------|------|
+| OpenCV | Frame preprocessing (grayscale, adaptive thresholding, deskew) to improve OCR accuracy | Apache 2.0 | opencv.org |
+| Tesseract OCR | Optical character recognition engine | Apache 2.0 | github.com/tesseract-ocr/tesseract |
+| espeak-ng | Text-to-speech synthesis engine | GPL-3.0 | github.com/espeak-ng/espeak-ng |
+| v4l-utils | V4L2 userspace utilities for camera configuration and debugging | LGPL-2.1 | git.linuxtv.org/v4l-utils.git |
+| Leptonica | Image processing library required by Tesseract | BSD-2-Clause | github.com/DanBloomberg/leptonica |
+
+# Schedule Page
+
+See the [[PageSpeak Schedule Page](https://github.com/PageSpeak/pagespeak-source/wiki/PageSpeak-%E2%80%90-Schedule)](https://github.com/PageSpeak/pagespeak-source/wiki/PageSpeak-%E2%80%90-Schedule) for the full sprint breakdown, issue tracking, and GitHub Projects board.
 
 # Previously Discussed Content
 
@@ -78,9 +152,11 @@ The following content covered in previous assignments and lectures will be reuse
 # New Content
 
 **Content discussed in class but not included in previous assignments:**
+
 - GPIO interrupt handling — kernel-space GPIO IRQ registration and debouncing for the physical trigger button.
 
 **Content not yet discussed in class:**
+
 - **V4L2 (Video4Linux2) subsystem** — The Linux kernel's camera/video capture framework. The custom driver interfaces with V4L2 to capture frames and expose them through a character device.
 - **Image processing pipelines** — Using OpenCV for frame preprocessing (grayscale conversion, adaptive thresholding, deskew/rotation correction) to improve OCR accuracy.
 - **OCR integration** — Tesseract OCR engine configuration, language model selection, confidence thresholding, and handling of partial/noisy text detection.
